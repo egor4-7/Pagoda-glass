@@ -3,6 +3,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Стеклянная погода</title>
 <meta name="claude:search" content="Погодный экран из жидкого стекла с живым небом, восходом и закатом. Выбор дня, график температуры, поиск города и смена языка.">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Погода">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,7 +52,7 @@ svg.i path[fill="#eef3ff"]{animation:rock 4s ease-in-out infinite alternate}
 </style></head><body>
 <canvas id="sky"></canvas>
 <main>
-<div class="row"><button class="g" id="bc"></button><span style="flex:1"></span><button class="g" id="bm" aria-label="Menu"><svg class="u" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg></button></div>
+<div class="row"><button class="g" id="bc"></button><span style="flex:1"></span><button class="g" id="bi" aria-label="Info" style="width:54px;margin-inline-end:0"><b>i</b></button><button class="g" id="bm" aria-label="Menu"><svg class="u" viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1"/></svg></button></div>
 <section class="g"><div class="row"><input id="q" type="search"><select id="lang" aria-label="Language"></select></div><div id="res"></div></section>
 <header><h1 id="city"></h1><div id="t"></div><p id="cond"></p><p id="feels"></p><p id="status"></p></header>
 <section class="g"><div id="days"></div></section>
@@ -158,6 +164,9 @@ else if(i<2){box.innerHTML=`<h1>${T(5)} / ${T(6)}</h1>`+D.time.map((d,k)=>{const
 else{const [key,name,f,u]={2:['wind_speed_10m',T(2),wn,un(U.w)],3:['relative_humidity_2m',T(3),Math.round,'%'],4:['pressure_msl',T(4),v=>parseFloat(pv(v)),un(U.b)],5:['apparent_temperature',T(1),tn,'°'],6:['precipitation_probability',T(17),Math.round,'%'],7:['visibility',e(7),v=>Math.round(v/(U.d=='km'?1000:1609)),un(U.d)],9:['temperature_2m',T(16),tn,'°']}[i];const v=(S.hourly[key]||[]).slice(day*24,day*24+24).map(f),lo=Math.min(...v),hi=Math.max(...v);
 box.innerHTML=`<h1>${name}</h1><p>${date(D.time[day]+'T12:00')}${live?'':' · '+T(7)}</p><h1>${lo} – ${hi} ${u}</h1>`+v.map((y,h)=>`<div class="row" style="align-items:center;margin-top:6px"><small>${hm(h*60)}</small><div style="flex:1"><div style="height:8px;border-radius:8px;background:linear-gradient(90deg,#38bdf8,#fde047);width:${8+92*(y-lo)/(hi-lo||1)}%"></div></div><small style="min-width:44px">${y}</small></div>`).join('')}
 s.append(box)}
+function help(s){const t=lang=='ru'?[['Добавить на рабочий стол (iPhone)',['Откройте адрес приложения в Safari.','Нажмите «Поделиться».','Выберите «На экран „Домой“», затем «Добавить».']],['Android',['Откройте адрес в Chrome.','Меню ⋮, затем «Добавить на главный экран».']],['Как пользоваться',['«Города»: выбрать, добавить, удалить или поднять город.','«⋯»: уведомления, единицы, °C и °F.','Нажмите день, чтобы выбрать его; ещё раз, чтобы увидеть температуру по часам.','Нажмите плитку, чтобы открыть подробности и фазы луны.','«Превью анимации»: двигайте ползунок, чтобы увидеть рассвет и закат. «Сейчас» возвращает текущее время.','Если видите «Демо-данные», живая погода не загрузилась.']]]:[['Add to Home Screen (iPhone)',['Open the app address in Safari.','Tap Share.','Choose Add to Home Screen, then Add.']],['Android',['Open the address in Chrome.','Menu ⋮, then Add to Home screen.']],['How to use',['Cities: pick, add, remove or move a city up.','⋯ menu: notifications, units, °C and °F.','Tap a day to select it, tap again for hourly temperature.','Tap a tile for details and moon phases.','Animation preview: drag the slider to see sunrise and sunset. Now returns to the current time.','“Demo data” means live weather did not load.']]];
+t.forEach(([h,items])=>{const h2=document.createElement('h2'),ol=document.createElement('ol');h2.textContent=h;ol.style.cssText='padding-inline-start:22px;line-height:1.5';items.forEach(x=>{const li=document.createElement('li');li.textContent=x;li.style.marginBottom='6px';ol.append(li)});s.append(h2,ol)})}
+$('#bi').onclick=()=>show('i');
 $('#tiles').onclick=ev=>{const t=ev.target.closest('#tiles>div');if(t)show('d'+[...$('#tiles').children].indexOf(t))};
 function check(){const c=S.current,now=Math.floor(cityNow()/60),m=[];if(N.a&&(c.weather_code>=95||c.wind_speed_10m>=15))m.push(e(5));if(N.r&&S.hourly.precipitation_probability[now+1]>=50)m.push(e(6));
 const s=m.length?$('#city').textContent+': '+m.join(', '):'';$('#alert').hidden=!s;$('#alert').textContent=s;if(s&&s!=told){told=s;try{if(Notification.permission=='granted')new Notification(s)}catch{}}}
@@ -169,6 +178,7 @@ if(v=='m')s.append(btn(e(1),()=>{edit=true;show('c')}),btn(e(4),()=>show('n')),b
 if(v=='c'){s.append(btn(e(edit?2:1),()=>{edit=!edit;show('c')}),btn(sv('M16 16l5 5M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14')+T(0),()=>{show('');$('#q').focus()}));cities.forEach((c,i)=>{const d=info[c.n+c.la],row=document.createElement('div');row.className='row';
 const time=d?new Date(Date.now()+d[4]*36e5).toISOString().slice(11,16):'';const card=btn(`<span><b></b><br>${time}<br>${d?T(9+kind(d[3])):''}</span><span><big>${d?tp(d[0]):'…'}</big><br>${d?tp(d[1])+' / '+tp(d[2]):''}</span>`,()=>{show('');load(c.la,c.lo,c.n)},'city'+(d&&d[3]>1?' c':''));card.querySelector('b').textContent=c.n;
 if(edit)row.append(btn('−',()=>{cities.splice(i,1);put('cities',cities);show('c')}));row.append(card);if(edit&&i)row.append(btn('↑',()=>{cities.splice(i-1,0,...cities.splice(i,1));put('cities',cities);show('c')}));s.append(row)})}
+if(v=='i')help(s);
 if(v[0]=='d')detail(+v.slice(1),s);
 if(v=='u')[['t',T(16),['auto','C','F']],['w',T(2),['m/s','km/h','mph','kn']],['p',T(17),['mm','in']],['b',T(4),['mmHg','hPa','inHg']],['d',e(7),['km','mi']]].forEach(([k,name,o])=>{const l=document.createElement('label'),q=document.createElement('select');o.forEach(x=>q.add(new Option(x=='auto'?e(8):x,x)));q.value=U[k];q.onchange=()=>{U[k]=q.value;put('units',U)};l.append(name,q);s.append(l)});
 if(v=='n')[['a',5],['r',6]].forEach(([k,i])=>{const l=document.createElement('label'),q=document.createElement('input');q.type='checkbox';q.checked=N[k];q.onchange=()=>{N[k]=q.checked;put('notif',N);try{if(q.checked)Notification.requestPermission()}catch{}};l.append(e(i),q);s.append(l)})}
